@@ -5,37 +5,48 @@ using namespace std;
 
 // Loop through all numbers between 1 and 500 (inclusive), determine sum of all nums 1, 2, n-1,
 // check if sum of previous nums == orginal num
-vector<long> getPerfectNums(long);
-vector<long> getDivsiors(long);
+
+// Function declarations
+void getPerfectNums(long, vector<long>*);
+void getDivisors(long, vector<long>*);
 long getSum(vector<long>*);
-long getSumOfPrevNums(long);
-void printPerfNums(vector<long>);
+void printNums(vector<long>);
 
 int main(int argc, char* argv[]) {
-    long numToCheck = stoi(argv[1]);
+    long numToCheck;
+
+    try {
+        numToCheck = stoi(argv[1]);
+    } catch(std::invalid_argument) {
+        cout << "Invalid argument.  Exiting..." <<endl;
+        return -1;
+    }
+    
     // Test Number
     //long numToCheck = 28;
-    vector<long> perfNums = getPerfectNums(numToCheck);
-    printPerfNums(perfNums);
+    vector<long> perfNums;
+    
+    getPerfectNums(numToCheck, &perfNums);
+    printNums(perfNums);
 
     return 0;
 }
 
 // Check for perfect numbers from 1 to the number provided by the user
-vector<long> getPerfectNums(long numToCheck) {
-    vector<long> perfectNums;
+void getPerfectNums(long numToCheck, vector<long> *perfNums) {
     vector<long> divisors;
     long sumOfDivisors;
 
     for(long currNum=1; currNum<=numToCheck; ++currNum) {
-        divisors = getDivsiors(currNum);
+        getDivisors(currNum, &divisors);
         sumOfDivisors = getSum(&divisors);
+        divisors.clear(); // Reset for next loop iteration
+        
         if (sumOfDivisors == currNum) {
-            perfectNums.push_back(currNum);
+            // Fill the vector<long> passed by reference
+            (*perfNums).push_back(currNum);
         }
     }
-
-    return perfectNums;
 }
 
 long getSum(vector<long> *numbers) {
@@ -48,25 +59,23 @@ long getSum(vector<long> *numbers) {
     return sum;
 }
 
-vector<long> getDivsiors(long num) {
-    vector<long> divisors;
-
+// Find all number that divide easily into the provided number
+void getDivisors(long num, vector<long> *divisors) {
     for (long i=1; i<num; i++) {
         if (num % i == 0) {
-            divisors.push_back(i);
+            (*divisors).push_back(i);
         }
     }
-
-    return divisors;
 }
 
-void printPerfNums(vector<long> perfNums) {
-    cout << "The perfect numbers are: ";
-
+void printNums(vector<long> perfNums) {
+    // Short circuit if there are no numbers to print
     if(perfNums.size() < 1) {
         cout << "No perfect numbers found." << endl;
         return;
     }
+
+    cout << "The perfect numbers are: ";
 
     for(int i=0; i<perfNums.size(); i++) {
         if(i + 1 == perfNums.size()) {
